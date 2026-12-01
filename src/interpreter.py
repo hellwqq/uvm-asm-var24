@@ -40,6 +40,7 @@ class VirtualMachine:
     """Модель УВМ: 32 регистра и общая память команд и данных."""
 
     def __init__(self, code, memory_size=MEMORY_SIZE):
+        """Загрузить машинный код в память начиная с адреса 0."""
         if len(code) > memory_size:
             raise VMError("программа не помещается в память")
         self.memory = [0] * memory_size

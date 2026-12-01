@@ -26,6 +26,7 @@ class AsmError(Exception):
     """Ошибка трансляции с указанием номера строки."""
 
     def __init__(self, line_no, message):
+        """Сохранить номер строки и текст ошибки."""
         super().__init__(f"строка {line_no}: {message}")
         self.line_no = line_no
 

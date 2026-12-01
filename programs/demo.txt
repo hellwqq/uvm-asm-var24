@@ -1,2 +1,5 @@
 copy_array 1024:1107
 sgn_test 1024:1036
+sgn_vector_1 1024:1045
+sgn_vector_2 1024:1045
+sgn_vector_3 1024:1045
