@@ -50,6 +50,37 @@ def check_fields(instr):
     return instr
 
 
+def encode(instr):
+    """Перевести команду в 5 байт машинного кода (little-endian)."""
+    check_fields(instr)
+    word = 0
+    for name, low, _ in LAYOUTS[instr["A"]]:
+        word |= instr[name] << low
+    return word.to_bytes(COMMAND_SIZE, "little")
+
+
+def decode(data):
+    """Перевести 5 байт машинного кода обратно в словарь полей."""
+    if len(data) != COMMAND_SIZE:
+        raise ValueError(f"команда должна занимать {COMMAND_SIZE} байт")
+    word = int.from_bytes(data, "little")
+    opcode = word & 0b111
+    if opcode not in LAYOUTS:
+        raise ValueError(f"неизвестный код операции: {opcode}")
+    return {name: (word >> low) & ((1 << width) - 1)
+            for name, low, width in LAYOUTS[opcode]}
+
+
+def assemble(program):
+    """Перевести список команд в последовательность байтов."""
+    return b"".join(encode(instr) for instr in program)
+
+
+def format_bytes(data):
+    """Вернуть строку вида '0x73, 0x60, ...' как в спецификации."""
+    return ", ".join(f"0x{byte:02X}" for byte in data)
+
+
 def format_fields(instr):
     """Вернуть строку вида 'A=3, B=14, C=96' как в спецификации."""
     order = [name for name, _, _ in LAYOUTS[instr["A"]]]

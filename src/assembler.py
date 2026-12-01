@@ -5,9 +5,12 @@
 
 import argparse
 import sys
+from pathlib import Path
 
 from src.asm_parser import AsmError, parse_program
-from src.isa import MNEMONICS, format_fields
+from src.isa import (
+    MNEMONICS, assemble, encode, format_bytes, format_fields,
+)
 
 
 def build_arg_parser():
@@ -21,25 +24,38 @@ def build_arg_parser():
     return parser
 
 
-def print_ir(program):
-    """Вывести промежуточное представление в формате полей."""
+def print_test_output(program):
+    """Вывести поля и байты каждой команды (режим тестирования)."""
     for index, instr in enumerate(program):
         name = MNEMONICS[instr["A"]]
         print(f"{index:3}: {name:<10} {format_fields(instr)}")
+        print(f"     {format_bytes(encode(instr))}")
+
+
+def translate(source_path, output_path):
+    """Ассемблировать файл и записать машинный код; вернуть программу
+    в промежуточном представлении и размер результата в байтах."""
+    source = Path(source_path).read_text(encoding="utf-8")
+    program = parse_program(source)
+    code = assemble(program)
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(code)
+    return program, len(code)
 
 
 def main(argv=None):
     """Точка входа ассемблера."""
     args = build_arg_parser().parse_args(argv)
     try:
-        with open(args.source, encoding="utf-8") as file:
-            program = parse_program(file.read())
+        program, size = translate(args.source, args.output)
     except (OSError, AsmError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
     if args.test:
-        print_ir(program)
-    print(f"Команд: {len(program)}")
+        print_test_output(program)
+    print(f"Команд: {len(program)}, размер файла {args.output}: "
+          f"{size} байт")
     return 0
 
 
