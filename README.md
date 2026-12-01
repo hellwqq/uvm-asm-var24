@@ -26,9 +26,29 @@
      0x73, 0x60, 0x00, 0x00, 0x00
 ```
 
+## Интерпретатор
+
+```
+python -m src.interpreter <prog.bin> <dump.json> <START:END>
+```
+
+* 32 регистра `r0`…`r31`, память — 65536 ячеек, память команд и данных
+  общая: код загружается с адреса 0 (ячейка = байт кода), данные
+  размещаются выше (в примерах — с адреса 1024).
+* Цикл интерпретации: чтение 5 байт по адресу `pc` → декодирование
+  в словарь полей → выполнение → `pc += 5`; работа заканчивается,
+  когда `pc` выходит за пределы кода.
+* Дамп диапазона `START..END` (включительно) сохраняется в JSON
+  вида `{"1024": 5, "1025": 12, ...}`.
+
+Тестовая программа `programs/copy_array.asm` копирует массив
+из 8 элементов с адреса 1024 на адрес 1100.
+
 ## Запуск
 
 ```
-python -m src.assembler programs/spec_tests.asm build/spec.bin -t
-python -m unittest discover -s tests -v
+./run.sh test          # или run.bat test в Windows
+./run.sh demo          # собрать и выполнить все примеры
+./run.sh asm programs/spec_tests.asm build/spec.bin -t
+./run.sh vm build/copy_array.bin build/dump.json 1100:1107
 ```
