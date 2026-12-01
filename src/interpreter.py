@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 from src.isa import (
-    COMMAND_SIZE, CONST_BITS, OP_LOAD, OP_READ, OP_WRITE, REGISTER_COUNT,
-    decode,
+    COMMAND_SIZE, CONST_BITS, OP_LOAD, OP_READ, OP_SGN, OP_WRITE,
+    REGISTER_COUNT, decode,
 )
 
 MEMORY_SIZE = 1 << 16
@@ -29,6 +29,11 @@ def sign_extend(value, bits):
     """Интерпретировать value как число в дополнительном коде."""
     sign_bit = 1 << (bits - 1)
     return (value ^ sign_bit) - sign_bit
+
+
+def sgn(value):
+    """Знак числа: -1, 0 или 1."""
+    return (value > 0) - (value < 0)
 
 
 class VirtualMachine:
@@ -47,6 +52,7 @@ class VirtualMachine:
             OP_LOAD: self.op_load,
             OP_READ: self.op_read,
             OP_WRITE: self.op_write,
+            OP_SGN: self.op_sgn,
         }
 
     def address(self, value):
@@ -78,6 +84,11 @@ class VirtualMachine:
         """Запись в память: mem[reg[D] + C] = reg[B]."""
         addr = self.address(self.registers[cmd["D"]] + cmd["C"])
         self.memory[addr] = self.registers[cmd["B"]]
+
+    def op_sgn(self, cmd):
+        """Унарная операция: reg[C] = sgn(mem[reg[B]])."""
+        addr = self.address(self.registers[cmd["B"]])
+        self.registers[cmd["C"]] = sgn(self.memory[addr])
 
     def step(self):
         """Выполнить одну команду."""
