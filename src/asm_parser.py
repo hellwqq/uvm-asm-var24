@@ -94,8 +94,10 @@ def parse_line(text):
 
 
 def parse_program(source):
-    """Перевести текст программы в список команд (промежуточное
-    представление)."""
+    """Перевести текст программы в промежуточное представление.
+
+    Возвращает список словарей с полями команд A, B, C, D.
+    """
     program = []
     for line_no, line in enumerate(source.splitlines(), start=1):
         text = strip_comment(line)

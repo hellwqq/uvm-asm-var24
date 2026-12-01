@@ -33,8 +33,11 @@ def print_test_output(program):
 
 
 def translate(source_path, output_path):
-    """Ассемблировать файл и записать машинный код; вернуть программу
-    в промежуточном представлении и размер результата в байтах."""
+    """Ассемблировать файл и записать машинный код.
+
+    Возвращает программу в промежуточном представлении и размер
+    результата в байтах.
+    """
     source = Path(source_path).read_text(encoding="utf-8")
     program = parse_program(source)
     code = assemble(program)
