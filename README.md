@@ -122,6 +122,11 @@ run.bat test      # Windows
 ```
 
 То же без скриптов: `python -m unittest discover -s tests -v`.
+
+Скрипты запускают интерпретатор из переменной окружения `PYTHON`,
+если она задана. Иначе `run.sh` использует `python3`, а `run.bat`
+использует `py -3` (лаунчер Python для Windows) или `python`.
+Пример: `set PYTHON=C:\Python313\python.exe` перед `run.bat test`.
 Результаты (`*.bin`, `*.json`) складываются в папку `build/`, которая
 не хранится в репозитории.
 
